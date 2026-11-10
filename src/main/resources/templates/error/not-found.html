@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Task Not Found</title>
+</head>
+<body>
+    <h1>404 - Task Not Found</h1>
+    <p th:text="${errorMessage}">The requested task could not be found.</p>
+    <a th:href="@{/tasks}">Return to Task List</a>
+</body>
+</html>

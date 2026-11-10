@@ -1,3 +1,8 @@
+com\webdev2\model\Task.class
+com\webdev2\repository\TaskRepository.class
 com\webdev2\model\Category.class
 com\webdev2\Webdev2Application.class
+com\webdev2\controller\TaskController.class
+com\webdev2\service\TaskService.class
 com\webdev2\model\Product.class
+com\webdev2\exception\TaskNotFoundException.class

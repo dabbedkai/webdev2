@@ -1,5 +1,6 @@
 package com.webdev2.controller;
 
+import com.webdev2.exception.TaskNotFoundException;
 import com.webdev2.model.Task;
 import com.webdev2.service.TaskService;
 import jakarta.validation.Valid;
@@ -26,6 +27,14 @@ public class TaskController {
         return "tasks";
     }
 
+    @GetMapping("/{id}")
+    public String viewTask(@PathVariable("id") Long id, Model model) {
+        Task task = taskService.getTaskById(id)
+                .orElseThrow(() -> new TaskNotFoundException("Task not found with ID: " + id));
+        model.addAttribute("task", task);
+        return "task-detail";
+    }
+
     @GetMapping("/new")
     public String showCreateForm(Model model) {
         model.addAttribute("task", new Task());
@@ -33,7 +42,7 @@ public class TaskController {
         return "task-form";
     }
 
-    @PostMapping("/save")
+    @PostMapping
     public String saveTask(@Valid @ModelAttribute("task") Task task, BindingResult result, Model model) {
         if (result.hasErrors()) {
             model.addAttribute("pageTitle", task.getId() == null ? "Create New Task" : "Edit Task");
@@ -45,18 +54,22 @@ public class TaskController {
 
     @GetMapping("/{id}/edit")
     public String showEditForm(@PathVariable("id") Long id, Model model) {
-        Optional<Task> taskOpt = taskService.getTaskById(id);
-        if (taskOpt.isPresent()) {
-            model.addAttribute("task", taskOpt.get());
-            model.addAttribute("pageTitle", "Edit Task");
-            return "task-form";
-        }
-        return "redirect:/tasks";
+        Task task = taskService.getTaskById(id)
+                .orElseThrow(() -> new TaskNotFoundException("Task not found for editing with ID: " + id));
+        model.addAttribute("task", task);
+        model.addAttribute("pageTitle", "Edit Task");
+        return "task-form";
     }
 
     @GetMapping("/{id}/delete")
     public String deleteTask(@PathVariable("id") Long id) {
         taskService.deleteTask(id);
         return "redirect:/tasks";
+    }
+
+    @ExceptionHandler(TaskNotFoundException.class)
+    public String handleTaskNotFound(TaskNotFoundException ex, Model model) {
+        model.addAttribute("errorMessage", ex.getMessage());
+        return "error/not-found";
     }
 }
