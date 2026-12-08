@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Task Tracker</title>
+</head>
+<body>
+    <h1>Task Tracker</h1>
+    <p><a th:href="@{/tasks/new}">Add new task</a></p>
+
+    <p th:if="${#lists.isEmpty(tasks)}">No tasks yet. Add one to get started.</p>
+
+    <ul th:unless="${#lists.isEmpty(tasks)}">
+        <li th:each="task : ${tasks}">
+            <a th:href="@{/tasks/{id}(id=${task.id})}" th:text="${task.title}">Sample task</a>
+            -
+            <span th:text="${task.completed} ? 'Completed' : 'Pending'">Pending</span>
+        </li>
+    </ul>
+</body>
+</html>

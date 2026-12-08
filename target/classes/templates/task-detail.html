@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Task Details</title>
+</head>
+<body>
+    <h1>Task Details</h1>
+
+    <p><strong>ID:</strong> <span th:text="${task.id}">1</span></p>
+    <p><strong>Title:</strong> <span th:text="${task.title}">Sample title</span></p>
+    <p><strong>Description:</strong> <span th:text="${task.description}">Sample description</span></p>
+    <p><strong>Status:</strong> <span th:text="${task.completed} ? 'Completed' : 'Pending'">Pending</span></p>
+
+    <p><a th:href="@{/tasks}">Back to list</a></p>
+</body>
+</html>
