@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "25104990-0011-4000-8000-000000000011",
-    "name": "Week11 - Jan Liam E. Arias API",
+    "name": "Week11 - Kaizer David Palabay API",
     "description": "Postman collection for Lab 11 (Capstone Milestone 3) testing Pet REST API endpoints, validation, global exception handling, pagination, and filtering.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
