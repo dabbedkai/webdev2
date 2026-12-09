@@ -1,5 +1,11 @@
 # Lab 11 — Answer Template
 
+**Name:** Kaizer David R. Palabay  
+**Student ID:** 2510997  
+**GitHub Repository URL:** https://github.com/dabbedkai/webdev2  
+**Branch:** `week13`  
+**Date Submitted:** 2026-12-10
+
 **Course:** Web Development 2 &nbsp;|&nbsp; **Week:** 11 &nbsp;|&nbsp; **Lab:**
 
 > **Instructions:** Fill in each section with links to your code and screenshots/recordings. Do not paste full file contents here — link to the file in your repository instead. Submit your GitHub repository URL to Moodle.
