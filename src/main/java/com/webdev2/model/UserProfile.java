@@ -3,36 +3,55 @@ package com.webdev2.model;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "user_profiles")
 public class UserProfile {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String bio;
-    private String website;
 
-    @OneToOne(mappedBy = "profile")
+    private String phone;
+
+    @OneToOne(mappedBy = "profile", fetch = FetchType.LAZY)
     private User user;
 
-    public UserProfile() {}
-
-    public UserProfile(String bio, String website) {
-        this.bio = bio;
-        this.website = website;
+    public UserProfile() {
     }
 
-    // Getters and Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public UserProfile(String bio, String phone) {
+        this.bio = bio;
+        this.phone = phone;
+    }
 
-    public String getBio() { return bio; }
-    public void setBio(String bio) { this.bio = bio; }
+    public Long getId() {
+        return id;
+    }
 
-    public String getWebsite() { return website; }
-    public void setWebsite(String website) { this.website = website; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public User getUser() { return user; }
-    public void setUser(User user) { this.user = user; }
+    public String getBio() {
+        return bio;
+    }
+
+    public void setBio(String bio) {
+        this.bio = bio;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
 }

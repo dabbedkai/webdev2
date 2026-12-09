@@ -1,20 +1,21 @@
 package com.webdev2.repository;
 
 import com.webdev2.model.Pet;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.stereotype.Repository;
-
 import java.util.List;
 
-@Repository
 public interface PetRepository extends JpaRepository<Pet, Long> {
+    boolean existsByMicrochipNumber(String microchipNumber);
 
-    // Task 3: Derived query methods
+    Page<Pet> findBySpeciesIgnoreCase(String species, Pageable pageable);
+
     List<Pet> findBySpeciesIgnoreCase(String species);
+
     List<Pet> findByNameContainingIgnoreCase(String keyword);
 
-    // Task 3: Custom JPQL method
     @Query("SELECT DISTINCT p.species FROM Pet p")
     List<String> findAllSpecies();
 }
