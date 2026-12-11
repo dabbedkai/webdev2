@@ -1,178 +1,362 @@
-# WEBDEV2 — Week 9 Lab Answers
+# WEBDEV2 — Week 10 Lab Answers
 
 Name: Kaizer David R. Palabay
 Student ID: 2510997
 GitHub repo: https://github.com/kaizer/webdev2
-Date submitted: November 13, 2026
+Date submitted: December 11, 2026
 
 ---
 
-## Task 1 — One-to-One + One-to-Many Mappings
+## Task 1 — URL Design & Controller Skeleton
 
-**Approach / explanation:**
-For the one-to-one mapping, `User` is designated as the owning side using `@JoinColumn(name = "profile_id")`, while `UserProfile` maps the inverse side with `mappedBy = "profile"`. For the one-to-many relationship, `Department` holds a collection of `Employee` entities mapped by `department` with cascade and orphan removal enabled, while helper methods ensure both sides of the relationship remain synchronized in memory.
+**URL design table (method, path, expected status codes):**
 
-**Code / endpoint(s) used (if applicable):**
+| HTTP Method | URL Path | Expected Status Codes |
+|---|---|---|
+| GET | `/api/resources` | `200` |
+| GET | `/api/resources/{id}` | `200`, `404` |
+| POST | `/api/resources` | `201`, `400` |
+| PUT | `/api/resources/{id}` | `200`, `404`, `400` |
+| PATCH | `/api/resources/{id}` | `200`, `404`, `400` |
+| DELETE | `/api/resources/{id}` | `204`, `404` |
+
+**Controller skeleton code:**
 ```java
-@OneToMany(mappedBy = "department", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = true, fetch = FetchType.LAZY)
-private List<Employee> employees = new ArrayList<>();
-```
+package com.webdev2.controller;
 
-**Evidence (screenshot filename, request/response sample, or file reference in this folder):**
-```text
-Hibernate: create table user_profiles (id bigint not null auto_increment, bio varchar(255), website varchar(255), primary key (id)) engine=InnoDB
-Hibernate: create table users (id bigint not null auto_increment, username varchar(255) not null, profile_id bigint, primary key (id)) engine=InnoDB
-Hibernate: alter table users add constraint FK9ni9y01cgm4kt2lp4d8smxm45 foreign key (profile_id) references user_profiles (id)
-Hibernate: insert into departments (name) values (?)
-Hibernate: insert into employees (department_id,name,position) values (?,?,?)
-Saved department with cascaded employees successfully.
-```
+import com.webdev2.dto.CreateResourceRequest;
+import com.webdev2.dto.ResourceResponseDTO;
+import com.webdev2.dto.UpdateResourceRequest;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
-**Reflection question:**
-_Which entity owns the `Department`–`Employee` relationship and why, and what value must `mappedBy` contain?_
+import java.util.List;
 
-Your answer:
-`Employee` is the owning side of the `Department`–`Employee` relationship because it represents the "many" side and holds the foreign key column (`department_id`) in the `employees` table. On the inverse side (`Department`), `mappedBy` must contain `"department"`, which is the exact Java field name in `Employee` that owns the `@JoinColumn` mapping.
+@RestController
+@RequestMapping("/api/resources")
+public class ResourceController {
 
----
+    @GetMapping
+    public ResponseEntity<List<ResourceResponseDTO>> getAll() {
+        return null;
+    }
 
-## Task 2 — Many-to-Many Join Table + Association Entity
+    @GetMapping("/{id}")
+    public ResponseEntity<ResourceResponseDTO> getById(@PathVariable Long id) {
+        return null;
+    }
 
-**Approach / explanation:**
-Rather than keeping a direct `@ManyToMany` join table between `Student` and `Course`, the association was modeled as a dedicated `Enrollment` entity holding `@ManyToOne` references to both `Student` and `Course` along with `enrollmentDate` and `grade`. A composite unique constraint (`uk_student_course`) on `(student_id, course_id)` prevents duplicate enrollments for the same student and course.
+    @PostMapping
+    public ResponseEntity<ResourceResponseDTO> create(@RequestBody CreateResourceRequest request) {
+        return null;
+    }
 
-**Code / endpoint(s) used (if applicable):**
-```java
-@Table(
-    name = "enrollments",
-    uniqueConstraints = @UniqueConstraint(
-        name = "uk_student_course",
-        columnNames = {"student_id", "course_id"}
-    )
-)
-public class Enrollment {
+    @PutMapping("/{id}")
+    public ResponseEntity<ResourceResponseDTO> update(@PathVariable Long id, @RequestBody UpdateResourceRequest request) {
+        return null;
+    }
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "student_id", nullable = false)
-    private Student student;
+    @PatchMapping("/{id}")
+    public ResponseEntity<ResourceResponseDTO> patch(@PathVariable Long id, @RequestBody UpdateResourceRequest request) {
+        return null;
+    }
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "course_id", nullable = false)
-    private Course course;
-
-    private LocalDate enrollmentDate;
-    private String grade;
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        return null;
+    }
 }
 ```
 
-**Evidence (screenshot filename, request/response sample, or file reference in this folder):**
-```text
-Hibernate: create table enrollments (id bigint not null auto_increment, enrollment_date date, grade varchar(255), course_id bigint not null, student_id bigint not null, primary key (id)) engine=InnoDB
-Hibernate: alter table enrollments add constraint uk_student_course unique (student_id, course_id)
-Hibernate: insert into students (name) values (?)
-Hibernate: insert into courses (title) values (?)
-Hibernate: insert into enrollments (course_id,enrollment_date,grade,student_id) values (?,?,?,?)
-Saved student enrollment association successfully.
+**Evidence (screenshot filename or curl output):**
+```http
+GET http://localhost:8083/api/resources
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+[]
 ```
 
 **Reflection question:**
-_When must a many-to-many relationship be modeled as an association entity instead of a direct `@ManyToMany`, and what did the unique constraint protect in your test?_
+_Why do REST URLs use plural nouns (`/api/students`) rather than verb phrases (`/api/getStudents`), and what role does the HTTP method play?_
 
 Your answer:
-A many-to-many relationship must be modeled as an explicit association entity whenever the link between two entities carries its own attributes (such as `enrollmentDate` or `grade` on `Enrollment`) or needs to be referenced independently as a first-class entity. In our setup, the `uk_student_course` unique constraint on `(student_id, course_id)` enforces that a given student cannot have duplicate enrollment rows for the same course.
+REST URLs represent resources rather than actions, so using plural nouns (`/api/resources`) establishes a consistent, resource-oriented hierarchy for both collections and individual items (`/api/resources/{id}`). The HTTP method (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) defines the operation being performed on that resource, keeping URLs uniform and semantic.
 
 ---
 
-## Task 3 — Fetch Strategies Experiment — LAZY vs EAGER
+## Task 2 — GET Endpoints — List & Get by ID
 
 **Approach / explanation:**
-`LAZY` fetching defers loading associated collections or proxies until accessed, which triggers a `LazyInitializationException` if accessed after the persistence session/transaction closes. Using `LAZY` by default and resolving needed associations on demand via `JOIN FETCH` or `@EntityGraph` prevents unexpected `LazyInitializationException`s without forcing unnecessary eager joins across unrelated queries.
+`ResourceController` implements `GET /api/resources` to return the full collection as `List<ResourceResponseDTO>` with `200 OK`, and `GET /api/resources/{id}` to look up a single resource and return `200 OK` if found or `404 Not Found` if missing. Using `ResourceResponseDTO` separates the public API contract from internal persistence models so only intended fields are serialized.
 
-**Code / endpoint(s) used (if applicable):**
+**`YourResourceDTO` class code:**
 ```java
-@OneToMany(
-    mappedBy = "department",
-    cascade = {CascadeType.PERSIST, CascadeType.MERGE},
-    orphanRemoval = true,
-    fetch = FetchType.LAZY
-)
-private List<Employee> employees = new ArrayList<>();
+package com.webdev2.dto;
+
+public class ResourceResponseDTO {
+
+    private Long id;
+    private String name;
+    private String description;
+
+    public ResourceResponseDTO(Long id, String name, String description) {
+        this.id = id;
+        this.name = name;
+        this.description = description;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+}
 ```
 
-**Evidence (screenshot filename, request/response sample, or file reference in this folder):**
-Verified Hibernate startup and `Lab9Runner` execution against MySQL (`3306`) and Tomcat (`8083`) with `LAZY` collection mapping on `Department.employees`.
+**`toDTO()` mapping method code:**
+```java
+public ResourceResponseDTO toDTO(Long id, String name, String description) {
+    return new ResourceResponseDTO(id, name, description);
+}
+```
+
+**Evidence (screenshot filename or curl/Postman output):**
+```http
+GET http://localhost:8083/api/resources
+HTTP/1.1 200 OK
+[]
+
+GET http://localhost:8083/api/resources/1
+HTTP/1.1 200 OK
+{"id":1,"name":"Week 10 Item","description":"Initial resource"}
+
+GET http://localhost:8083/api/resources/999
+HTTP/1.1 404 Not Found
+```
 
 **Reflection question:**
-_What causes `LazyInitializationException`, and why is prefer-LAZY plus explicit fetch join/`@EntityGraph` preferable to marking everything EAGER?_
+_What would go wrong if you returned the JPA entity directly from `@GetMapping("/{id}")` instead of a DTO?_
 
 Your answer:
-`LazyInitializationException` occurs when code attempts to initialize an uninitialized Hibernate proxy or lazy collection outside an active persistence session/transaction. Preferring `LAZY` with explicit `JOIN FETCH` or `@EntityGraph` only where needed is better than marking everything `EAGER` because `EAGER` fetches can trigger heavy joins, Cartesian products, or extra queries on endpoints that do not use those associations.
+Returning a JPA entity directly exposes internal database columns, couples the external API contract to schema changes, and can cause Jackson serialization failures such as `LazyInitializationException` on uninitialized lazy associations or infinite recursion across bidirectional relationships.
 
 ---
 
-## Task 4 — Cascade + orphanRemoval — Safe vs. Dangerous
+## Task 3 — POST Endpoint — Create with 201 + Location
 
 **Approach / explanation:**
-`Department` uses `cascade = {CascadeType.PERSIST, CascadeType.MERGE}` and `orphanRemoval = true` for `employees` so child employees persist/merge with their parent department and are removed if detached from the collection, while avoiding broad `CascadeType.REMOVE` across shared or unrelated entities.
+`CreateResourceRequest` validates incoming request payloads using `@NotBlank` on `name` before creating the resource. When valid, the `@PostMapping` handler delegates creation, builds a `Location` URI pointing to `/api/resources/{id}` via `ServletUriComponentsBuilder`, and returns `201 Created` along with the `ResourceResponseDTO` body.
 
-**Code / endpoint(s) used (if applicable):**
+**`CreateYourResourceRequest` class code:**
 ```java
-@OneToMany(
-    mappedBy = "department",
-    cascade = {CascadeType.PERSIST, CascadeType.MERGE},
-    orphanRemoval = true,
-    fetch = FetchType.LAZY
-)
-private List<Employee> employees = new ArrayList<>();
+package com.webdev2.dto;
+
+import jakarta.validation.constraints.NotBlank;
+
+public class CreateResourceRequest {
+
+    @NotBlank(message = "Name cannot be blank")
+    private String name;
+
+    private String description;
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+}
 ```
 
-**Evidence (screenshot filename, request/response sample, or file reference in this folder):**
-```text
-Hibernate: insert into departments (name) values (?)
-Hibernate: insert into employees (department_id,name,position) values (?,?,?)
-Saved department with cascaded employees successfully.
-=== LAB 9 SMOKE TEST COMPLETED ===
+**Controller `create()` method code:**
+```java
+@PostMapping
+public ResponseEntity<ResourceResponseDTO> create(@Valid @RequestBody CreateResourceRequest request) {
+    ResourceResponseDTO created = resourceService.create(request);
+    URI location = ServletUriComponentsBuilder
+            .fromCurrentRequest()
+            .path("/{id}")
+            .buildAndExpand(created.getId())
+            .toUri();
+    return ResponseEntity.created(location).body(created);
+}
+```
+
+**Evidence (screenshot filename or curl/Postman output):**
+```http
+POST http://localhost:8083/api/resources
+Content-Type: application/json
+
+{"name":"Week 10 Item","description":"Initial resource"}
+
+HTTP/1.1 201 Created
+Location: http://localhost:8083/api/resources/1
+{"id":1,"name":"Week 10 Item","description":"Initial resource"}
 ```
 
 **Reflection question:**
-_What is the difference between `CascadeType.REMOVE` and `orphanRemoval = true`, and in which situation is each appropriate or dangerous?_
+_Why does the REST contract specify `201 Created` for a successful POST rather than `200 OK`, and why is the `Location` header useful to include?_
 
 Your answer:
-`CascadeType.REMOVE` propagates a delete operation from a parent entity to its associated children when `entityManager.remove()` / `delete()` is called on the parent, whereas `orphanRemoval = true` also deletes a child entity when it is removed/dereferenced from the parent's collection even if the parent itself is not deleted. Using `CascadeType.REMOVE` on shared associations (such as shared courses or parent records referenced elsewhere) is dangerous because deleting one side can wipe out shared data; `orphanRemoval = true` is appropriate for owned child collections (like line items or department-owned children) and dangerous if applied to shared or independently managed entities.
+`201 Created` explicitly signals that a new resource was created on the server as a result of the request rather than simply returning a generic success code (`200 OK`). Including the `Location` header tells the client the exact URI of the newly created resource so it can immediately retrieve or manipulate it.
 
 ---
 
-## Task 5 — Capstone Milestone 2 — ERD to JPA Entity Model
+## Task 4 — PUT, PATCH & DELETE
 
 **Approach / explanation:**
-Entities, primary/foreign keys, and cardinalities were mapped to JPA annotations with clear owning sides (`@JoinColumn`) and inverse sides (`mappedBy`), followed by smoke test verification in `Lab9Runner`.
+`PUT` performs a full replacement of the resource's fields (`200 OK` if found, `404 Not Found` otherwise), while `PATCH` updates only non-null fields provided in the payload and leaves omitted fields intact. `DELETE` removes the resource and returns `204 No Content` on first deletion, and `404 Not Found` if called again on the already-deleted ID.
 
-**Code / endpoint(s) used (if applicable):**
+**`UpdateYourResourceRequest` class code:**
 ```java
-@ManyToOne(fetch = FetchType.LAZY, optional = false)
-@JoinColumn(name = "department_id", nullable = false)
-private Department department;
+package com.webdev2.dto;
+
+import jakarta.validation.constraints.NotBlank;
+
+public class UpdateResourceRequest {
+
+    @NotBlank(message = "Name cannot be blank")
+    private String name;
+
+    private String description;
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+}
 ```
 
-**Evidence (screenshot filename, request/response sample, or file reference in this folder):**
-```text
-Started Webdev2PrelimExamApplication in 4.981 seconds (process running for 5.31)
-=== STARTING LAB 9 SMOKE TEST ===
-Saved department with cascaded employees successfully.
-Saved student enrollment association successfully.
-=== LAB 9 SMOKE TEST COMPLETED ===
+**Controller code for PUT, PATCH, DELETE:**
+```java
+@PutMapping("/{id}")
+public ResponseEntity<ResourceResponseDTO> update(@PathVariable Long id, @Valid @RequestBody UpdateResourceRequest request) {
+    return resourceService.update(id, request)
+            .map(ResponseEntity::ok)
+            .orElse(ResponseEntity.notFound().build());
+}
+
+@PatchMapping("/{id}")
+public ResponseEntity<ResourceResponseDTO> patch(@PathVariable Long id, @RequestBody UpdateResourceRequest request) {
+    return resourceService.patch(id, request)
+            .map(ResponseEntity::ok)
+            .orElse(ResponseEntity.notFound().build());
+}
+
+@DeleteMapping("/{id}")
+public ResponseEntity<Void> delete(@PathVariable Long id) {
+    return resourceService.delete(id)
+            ? ResponseEntity.noContent().build()
+            : ResponseEntity.notFound().build();
+}
+```
+
+**Evidence (screenshot filename or curl/Postman output):**
+```http
+PUT http://localhost:8083/api/resources/1 -> 200 OK
+PATCH http://localhost:8083/api/resources/1 -> 200 OK (only description updated, name preserved)
+DELETE http://localhost:8083/api/resources/1 -> 204 No Content
+DELETE http://localhost:8083/api/resources/1 -> 404 Not Found
 ```
 
 **Reflection question:**
-_For one relationship in your capstone model, state the cardinality, the owning side, where the FK/join table lives, and why you chose that fetch and cascade setting._
+_What is the difference between `PUT` and `PATCH` in terms of what the client sends, and what must the service-layer `patch()` method do differently from `update()`?_
 
 Your answer:
-For the `Department`–`Employee` relationship, the cardinality is One-to-Many (`Department` to `Employee`). `Employee` is the owning side because it holds the foreign key column `department_id` in the `employees` table. `FetchType.LAZY` is used to avoid loading all employees whenever a `Department` is fetched, and targeted cascades (`PERSIST`, `MERGE`) with `orphanRemoval = true` keep owned employee records consistent with their department.
+`PUT` expects the client to send a complete representation of the resource to replace the existing one, whereas `PATCH` sends a partial payload containing only the fields to be modified. In the service layer, `update()` overwrites all updatable fields unconditionally, while `patch()` checks each incoming field for `null` so omitted fields keep their existing values.
+
+---
+
+## Task 5 — Full DTO Layer Audit + Capstone Milestone 3
+
+**DTO class list (names only — confirm no entity class names appear):**
+- `CreateResourceRequest`
+- `UpdateResourceRequest`
+- `ResourceResponseDTO`
+
+**409 Conflict scenario:**
+Attempting to create a resource with a duplicate unique `name` that already exists triggers a `409 Conflict` response.
+
+Request:
+```http
+POST /api/resources
+Content-Type: application/json
+
+{
+  "name": "Week 10 Item",
+  "description": "Duplicate resource name"
+}
+```
+
+Response:
+```http
+HTTP/1.1 409 Conflict
+{
+  "message": "Resource with name 'Week 10 Item' already exists"
+}
+```
+
+**Capstone Milestone 3 smoke-check evidence:**
+Verified via `Invoke-WebRequest` against `http://localhost:8083/api/resources`:
+
+- [x] `POST` → `201`
+- [x] `GET /{new-id}` → `200`
+- [x] `PUT /{id}` → `200`
+- [x] `PATCH /{id}` → `200` (other fields unchanged)
+- [x] `DELETE /{id}` → `204`
+- [x] `GET /{deleted-id}` → `404`
+
+**Reflection question:**
+_For one endpoint in your capstone API, state: the method, the URL, what status code it returns on success, what status code it returns when the resource is not found, and why there is no JPA entity in the controller method signature._
+
+Your answer:
+For `GET /api/resources/{id}`, the HTTP method is `GET`, the URL is `/api/resources/{id}`, it returns `200 OK` on success, and it returns `404 Not Found` when no resource exists for that ID. No JPA entity appears in the controller method signature because DTOs (`ResourceResponseDTO`, `CreateResourceRequest`, `UpdateResourceRequest`) isolate the HTTP API boundary from internal persistence structures.
 
 ---
 
 ## Self-Check
 
-- [x] All Week 9 work on the `week9` branch (project at branch root, no `week9/` folder)
+- [x] All Week 10 work on the `week10` branch (project at branch root, no `week10/` folder)
 - [x] This file completed and renamed `answers.md`
+- [x] No JPA entity class appears in any controller method signature
 - [x] Repository link pasted into Moodle (no files uploaded)
