@@ -1,10 +1,11 @@
 # WEBDEV2 Week 16 Checkpoint Report (F4)
 
 **Name:** Kaizer David Palabay  
-**Student ID:** 2510997
+**Student ID:** 2510997  
 **GitHub Repo:** https://github.com/dabbedkai/webdev2  
 **Branch:** `week16`  
-**Date Submitted:** 2026-12-10  
+**INFOMAN1 Folder:** https://github.com/dabbedkai/infoman1 (week16/)  
+**Date Submitted:** 2026-12-11
 
 ## Feature-Complete Checklist
 
