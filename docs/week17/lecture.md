@@ -1,8 +1,11 @@
 # WEBDEV2 Week 17 Lecture Notes (F5)
 
-**Name:** Kaizer David Palabay
+**Name:** Kaizer David Palabay  
 **Student ID:** 2510997  
+**GitHub Repo:** https://github.com/dabbedkai/webdev2  
 **Branch:** `week17`  
+**INFOMAN1 Folder:** https://github.com/dabbedkai/infoman1 (week17/)  
+**Date Submitted:** 2026-12-11
 
 ## 1. Deployment Topology & Request Path
 
