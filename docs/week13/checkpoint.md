@@ -1,11 +1,11 @@
 # WEBDEV2 Week 13 Checkpoint Report (F1)
 
-**Name:** Jan Liam E. Arias  
-**Student ID:** 2510499  
-**GitHub Repo:** https://github.com/Grudge10/webdev2  
+**Name:** Kaizer David Palabay  
+**Student ID:** 2510997  
+**GitHub Repo:** https://github.com/dabbedkai/webdev2  
 **Branch:** `week13`  
-**INFOMAN1 Folder:** https://github.com/Grudge10/infoman1 (week13/)  
-**Date Submitted:** 2026-11-16
+**INFOMAN1 Folder:** https://github.com/dabbedkai/infoman1 (week13/)  
+**Date Submitted:** 2026-12-11
 
 ## 1. Environment and Setup Commands
 
