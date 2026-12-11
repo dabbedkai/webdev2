@@ -5,7 +5,8 @@
 **GitHub Repo:** https://github.com/dabbedkai/webdev2  
 **Pinned Release Branch:** `week17`  
 **Packaged Artifact:** `target/webdev2-0.0.1-SNAPSHOT.jar` (`Spring Boot 4.1.1`, `Java 21`, `MySQL 8.4.13`)  
-**Date Submitted:** 2026-12-10 
+**INFOMAN1 Folder:** https://github.com/dabbedkai/infoman1 (`week17/`)  
+**Date Submitted:** 2026-12-11 
 
 ## 1. Release Summary & Local Rehearsal
 
