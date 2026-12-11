@@ -4,7 +4,8 @@
 **Student ID:** 2510997  
 **GitHub Repo:** https://github.com/dabbedkai/webdev2  
 **Branch:** `week15`  
-**Date Submitted:** 2026-12-10 
+**INFOMAN1 Folder:** https://github.com/dabbedkai/infoman1 (week15/)  
+**Date Submitted:** 2026-12-11
 
 ## 1. Local Provisioning & Startup (No Committed Secrets)
 
